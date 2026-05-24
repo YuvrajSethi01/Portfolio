@@ -35,7 +35,7 @@ export default function Hero() {
         <OceanLayer scrollYProgress={scrollYProgress} />
         
         {/* Layer 3: Giant Typography (Back and Front) */}
-        <GiantTypography scrollYProgress={scrollYProgress} />
+        {/* <GiantTypography scrollYProgress={scrollYProgress} /> */}
         
         {/* Layer 4: Boat and Character */}
         <BoatLayer scrollYProgress={scrollYProgress} />

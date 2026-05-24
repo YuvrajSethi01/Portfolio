@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, Suspense } from 'react';
 import { Canvas, extend, useFrame } from '@react-three/fiber';
-import { useGLTF, useTexture, Environment, Lightformer } from '@react-three/drei';
+import { useGLTF, useTexture, Environment, Lightformer, Decal, Text } from '@react-three/drei';
 import { BallCollider, CuboidCollider, Physics, RigidBody, useRopeJoint, useSphericalJoint } from '@react-three/rapier';
 import { MeshLineGeometry, MeshLineMaterial } from 'meshline';
 
@@ -24,7 +24,7 @@ export default function Lanyard({ position = [0, 0, 30], gravity = [0, -40, 0], 
     <div className="lanyard-wrapper">
       <Canvas
         camera={{ position: position as [number, number, number], fov: fov }}
-        dpr={[1, isMobile ? 1.5 : 2]}
+        dpr={isMobile ? [1, 1.5] : [2, 3]}
         gl={{ alpha: transparent }}
         onCreated={({ gl }) => gl.setClearColor(new THREE.Color(0x000000), transparent ? 0 : 1)}
       >
@@ -83,6 +83,11 @@ function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false }) {
   const segmentProps = { type: 'dynamic' as const, canSleep: true, colliders: false as any, angularDamping: 4, linearDamping: 4 };
   const { nodes, materials } = useGLTF('/card.glb') as any;
   const texture = useTexture('/lanyard.png');
+  const meTexture = useTexture('/me.png');
+  meTexture.anisotropy = 16;
+meTexture.generateMipmaps = false;
+meTexture.minFilter = THREE.LinearFilter;
+meTexture.magFilter = THREE.LinearFilter;
   const [curve] = useState(
     () =>
       new THREE.CatmullRomCurve3([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()])
@@ -164,14 +169,29 @@ function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false }) {
           >
             <mesh geometry={nodes.card.geometry}>
               <meshPhysicalMaterial
-                map={materials.base.map}
-                map-anisotropy={16}
+                color="#111111"
                 clearcoat={isMobile ? 0 : 1}
-                clearcoatRoughness={0.15}
-                roughness={0.9}
-                metalness={0.8}
+                clearcoatRoughness={1}
+                roughness={1}
+                metalness={0.6}
               />
+              
+              <mesh position={[0, 0.61, 0.012]}>
+  <planeGeometry args={[0.7, 0.73]} />
+  <meshBasicMaterial
+    map={meTexture}
+    transparent
+  />
+</mesh>
             </mesh>
+            {/* Front text - must be sibling of mesh, not child */}
+            <Text position={[0, 0.14, 0.011]} fontSize={0.07} color="#ffffff" anchorX="center" anchorY="middle" letterSpacing={0.15} fillOpacity={0.9}>
+              Yuvraj Sethi
+            </Text>
+            {/* Back text - properly oriented for back face viewing */}
+            <Text position={[0, 0.12, -0.011]} rotation={[0, Math.PI, 0]} fontSize={0.045} color="#ffffff" anchorX="center" anchorY="middle" letterSpacing={0.12} fillOpacity={0.7}>
+              SOFTWARE ENGINEER
+            </Text>
             <mesh geometry={nodes.clip.geometry} material={materials.metal} material-roughness={0.3} />
             <mesh geometry={nodes.clamp.geometry} material={materials.metal} />
           </group>
